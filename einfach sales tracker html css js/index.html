@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Sales Tracker</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e, #fecfef, #fecfef, #a8edea);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 30px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        input, button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        input {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+        }
+        input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ffa500);
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .total {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+        }
+        .sales-list {
+            list-style: none;
+            padding: 0;
+        }
+        .sales-item {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .sales-item .details {
+            flex-grow: 1;
+        }
+        .sales-item .amount {
+            font-weight: bold;
+            color: #ff6b6b;
+        }
+        .delete-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .delete-btn:hover {
+            background: #ff3742;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Sales Tracker</h1>
+        <form id="sales-form">
+            <input type="date" id="date" required>
+            <input type="text" id="description" placeholder="Description" required>
+            <input type="number" id="amount" placeholder="Amount" step="0.01" required>
+            <button type="submit">Add Sale</button>
+        </form>
+        <div class="total">Total Sales: $<span id="total">0.00</span></div>
+        <ul class="sales-list" id="sales-list"></ul>
+    </div>
+
+    <script>
+        const salesForm = document.getElementById('sales-form');
+        const salesList = document.getElementById('sales-list');
+        const totalSpan = document.getElementById('total');
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let total = 0;
+
+        function updateTotal() {
+            total = sales.reduce((sum, sale) => sum + parseFloat(sale.amount), 0);
+            totalSpan.textContent = total.toFixed(2);
+        }
+
+        function renderSales() {
+            salesList.innerHTML = '';
+            sales.forEach((sale, index) => {
+                const li = document.createElement('li');
+                li.className = 'sales-item';
+                li.innerHTML = `
+                    <div class="details">
+                        <strong>${sale.date}</strong> - ${sale.description}
+                    </div>
+                    <div class="amount">$${parseFloat(sale.amount).toFixed(2)}</div>
+                    <button class="delete-btn" onclick="deleteSale(${index})">Delete</button>
+                `;
+                salesList.appendChild(li);
+            });
+            updateTotal();
+        }
+
+        function deleteSale(index) {
+            sales.splice(index, 1);
+            localStorage.setItem('sales', JSON.stringify(sales));
+            renderSales();
+        }
+
+        salesForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const date = document.getElementById('date').value;
+            const description = document.getElementById('description').value;
+            const amount = document.getElementById('amount').value;
+            sales.push({ date, description, amount });
+            localStorage.setItem('sales', JSON.stringify(sales));
+            salesForm.reset();
+            renderSales();
+        });
+
+        renderSales();
+    </script>
+</body>
+</html>
